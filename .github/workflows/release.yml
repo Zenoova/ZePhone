@@ -6,7 +6,7 @@ name: Release
 #   2. the new version is committed to `stable` (package.json, tauri.conf.json, Cargo.toml, CHANGELOG.md), so the
 #      application carries it;
 #   3. every installer is built from that commit and attached to a GitHub Release, which is then published;
-#   4. distribute.yml sends it to the stores and package managers.
+#   4. distribute.yml sends it to Google Play (TestFlight and the Mac App Store are jobs of this file).
 #
 # Run it by hand ("Run workflow") on any branch to test the builds: it creates a DRAFT release, commits nothing and
 # publishes nothing. Give a version to build that one, or leave it empty to follow the commits.
@@ -489,7 +489,7 @@ jobs:
         run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false -F make_latest=true
 
   distribute:
-    name: Stores and package managers
+    name: Google Play
     needs: [meta, publish, android]
     if: needs.meta.outputs.release == 'true' && needs.meta.outputs.publish == 'true'
     uses: ./.github/workflows/distribute.yml
