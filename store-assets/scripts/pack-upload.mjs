@@ -19,10 +19,10 @@ const SLOTS = [
   { dir: "1b-app-store-iphone-6.9", from: "iphone", sizes: ["1320x2868"], count: [1, 10], max: 10 * MB, rule: "App Store Connect, iPhone 6.5\"/6.7\"/6.9\" (optional large display slot)" },
   { dir: "2-app-store-ipad-13", from: "ipad", sizes: ["2752x2064", "2064x2752"], count: [1, 10], max: 10 * MB, rule: "App Store Connect, iPad 13\" (the smaller iPads are scaled from it)" },
   { dir: "3-mac-app-store", from: "mac", sizes: ["2880x1800", "2560x1600", "1440x900", "1280x800"], count: [1, 10], max: 10 * MB, rule: "App Store Connect, macOS" },
-  { dir: "4-google-play-phone", from: "android", pick: (f) => f.startsWith("android-"), sizes: null, count: [2, 8], max: 8 * MB, rule: "Play Console phone (also Samsung Galaxy Store, Huawei AppGallery, Aptoide)", ok: playOk },
+  { dir: "4-google-play-phone", from: "android", pick: (f) => f.startsWith("android-"), sizes: null, count: [2, 8], max: 8 * MB, rule: "Play Console phone", ok: playOk },
   { dir: "5-google-play-tablet", from: "tablet", sizes: ["2560x1440"], count: [1, 8], max: 8 * MB, rule: "Play Console 7-inch and 10-inch tablets (16:9 only)", ok: playOk },
   { dir: "6-google-play-feature-graphic", from: "android", pick: (f) => f.startsWith("play-feature-graphic"), sizes: ["1024x500"], count: [1, 1], max: 15 * MB, rule: "Play Console feature graphic" },
-  { dir: "7-microsoft-store", from: "desktop", sizes: null, count: [1, 10], max: 50 * MB, rule: "Microsoft Partner Center (also Snap Store, Linux listings)", ok: (w, h) => w >= 1366 && h >= 768 },
+  { dir: "7-microsoft-store", from: "desktop", sizes: null, count: [1, 10], max: 50 * MB, rule: "Microsoft Partner Center", ok: (w, h) => w >= 1366 && h >= 768 },
 ];
 
 /** Play: exactly 16:9 or 9:16, every side between 320 and 3840 px (10-inch tablets: 1080 to 7680). */
@@ -59,7 +59,7 @@ for (const slot of SLOTS) {
   console.log(`${problems.length ? "✗" : "✓"} ${slot.dir.padEnd(34)} ${String(files.length).padStart(2)} × ${[...seen].join(", ").padEnd(10)} ${slot.rule}`);
   for (const p of problems) console.log(`    ${p}`);
 }
-// The 512 x 512 app icon (Google Play, Huawei AppGallery): the two companions of the Android launcher icon, black on white, flat PNG.
+// The 512 x 512 app icon (Google Play): the two companions of the Android launcher icon, black on white, flat PNG.
 {
   const to = join(dest, "8-app-icon-512");
   mkdirSync(to, { recursive: true });
@@ -72,7 +72,7 @@ for (const slot of SLOTS) {
   if (m.hasAlpha) problems.push("has a transparency channel");
   if (statSync(file).size > 1 * MB) problems.push("heavier than 1 MB");
   failed += problems.length;
-  console.log(`${problems.length ? "✗" : "✓"} ${"8-app-icon-512".padEnd(34)} ${String(1).padStart(2)} × ${"512x512".padEnd(10)} Google Play and Huawei AppGallery app icon`);
+  console.log(`${problems.length ? "✗" : "✓"} ${"8-app-icon-512".padEnd(34)} ${String(1).padStart(2)} × ${"512x512".padEnd(10)} Google Play app icon`);
   for (const p of problems) console.log(`    ${p}`);
 }
 console.log(failed ? `\n${failed} problem(s)` : `\nAll slots are fine: ${dest}`);

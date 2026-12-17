@@ -77,9 +77,9 @@ export const SIZES: Record<Kind, { width: number; height: number }> = {
   iphone: { width: 1320, height: 2868 }, // App Store, 6.9"
   ipad: { width: 2752, height: 2064 }, // App Store, 13" landscape
   mac: { width: 2880, height: 1800 }, // Mac App Store
-  android: { width: 1080, height: 1920 }, // Google Play phone, Samsung, Huawei, Aptoide
+  android: { width: 1080, height: 1920 }, // Google Play phone
   tablet: { width: 2560, height: 1440 }, // Google Play 7" and 10" tablets (the console takes 16:9 or 9:16 only)
-  desktop: { width: 1920, height: 1080 }, // Microsoft Store, Snap Store
+  desktop: { width: 1920, height: 1080 }, // Microsoft Store
 };
 
 const D = {
@@ -136,7 +136,7 @@ export const SLIDES: Slide[] = [
   { id: "mac-08-audio", set: "mac", kind: "mac", theme: "light", recipe: "device", ...D.audio, screen: "mac-audio" },
   { id: "mac-09-features", set: "mac", kind: "mac", theme: "dark", recipe: "features", ...D.features, logo: true },
 
-  // ---- Google Play, phone (also Samsung Galaxy Store, Huawei AppGallery, Aptoide)
+  // ---- Google Play, phone
   { id: "android-03-directory", set: "android", kind: "android", theme: "dark", recipe: "device", ...D.directory, screen: "phone-directory", cards: [phoneCards.contact(0.12, 0.6, 0.84, 2.5)], chips: [{ text: "Acme directory (LDAP)", x: 0.04, y: 0.5, dot: "#3b82f6" }, { text: "Microsoft 365", x: 0.6, y: 0.45, dot: "#00a152", rot: 3 }] },
   { id: "android-04-stats", set: "android", kind: "android", theme: "light", recipe: "device", ...D.stats, screen: "phone-stats", cards: [phoneCards.reading(0.06, 0.62, 0.88, -2)], chips: [{ text: "Opus · 48 kHz", x: 0.045, y: 0.262, dot: "#00a152", rot: -2 }, { text: "Wi-Fi, VPN or router?", x: 0.5, y: 0.575, dot: "#f59e0b", rot: 2 }] },
   { id: "android-05-orbs", set: "android", kind: "android", theme: "dark", recipe: "orbs", ...D.orbs },
@@ -149,7 +149,7 @@ export const SLIDES: Slide[] = [
   { id: "tablet-04-stats", set: "tablet", kind: "tablet", theme: "light", recipe: "device", ...D.stats, screen: "tab-stats", cards: [wideCards.reading(0.03, 0.6, 0.25, -2)] },
   { id: "tablet-05-orbs", set: "tablet", kind: "tablet", theme: "dark", recipe: "orbs", ...D.orbs },
 
-  // ---- Microsoft Store, Snap Store, Linux: the desktop application on a Windows PC
+  // ---- Microsoft Store: the desktop application on a Windows PC
   { id: "desktop-03-directory", set: "desktop", kind: "desktop", theme: "dark", recipe: "device", ...D.directory, scene: { main: "mac-directory", call: "callwin-active" }, split: true, cards: [wideCards.contact(0.27, 0.62, 0.27, 2)] },
   { id: "desktop-04-stats", set: "desktop", kind: "desktop", theme: "light", recipe: "device", ...D.stats, scene: { main: "mac-history", call: "callwin-stats" }, cards: [wideCards.reading(0.03, 0.62, 0.22, -2)] },
   { id: "desktop-05-orbs", set: "desktop", kind: "desktop", theme: "dark", recipe: "orbs", ...D.orbs },
