@@ -45,7 +45,7 @@ A channel runs only when its switch is on: a repository **variable** `ENABLE_<CH
 | Channel | Switch | Needs | State |
 |---|---|---|---|
 | GitHub Release | always | – | ready |
-| Google Play (internal testing, draft) | `ENABLE_PLAY` | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | on |
+| Google Play (production, released at once) | `ENABLE_PLAY` | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | on |
 | TestFlight | always (iOS job) | `APPLE_*` secrets | on |
 | Microsoft Store | – | the account is being verified | not written yet |
 | Mac App Store | `ENABLE_MAS` | `APPLE_MAS_APPLICATION_CERTIFICATE`, `APPLE_MAS_INSTALLER_CERTIFICATE`, `APPLE_MAS_PROVISIONING_PROFILE` (see [MAC-APP-STORE.md](MAC-APP-STORE.md)) | off, needs the portal steps |
@@ -63,7 +63,7 @@ A channel runs only when its switch is on: a repository **variable** `ENABLE_<CH
 | `APPLE_MAS_APP_IDENTITY`, `APPLE_MAS_INSTALLER_IDENTITY` | variable | their names; optional, read from the certificates when empty |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` | secret | Android upload key |
 | `ANDROID_KEY_ALIAS` | variable | `upload` |
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | secret | service account that may release to testing tracks |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | secret | service account that may release to production |
 | `ZEPHONE_SENTRY_DSN`, `ZEPHONE_GA_MEASUREMENT_ID` | variable | diagnostics identifiers (see [PRIVACY.md](PRIVACY.md)) |
 | `ZEPHONE_GA_API_SECRET` | secret | Google Analytics Measurement Protocol secret |
 
@@ -77,5 +77,5 @@ See [INSTALL.md](INSTALL.md).
 ## Known limits
 
 - Windows installers are **not signed**: SmartScreen warns on first launch.
-- The Play upload is a **draft** on the _internal_ track until the app has been released once from the Play Console.
+- The Play upload goes to **production** as soon as it is processed. The first release of the app is made once by hand in the Play Console, and the service account needs the right to release to production. To only test a build, set the variables `PLAY_TRACK=internal` and `PLAY_STATUS=draft`.
 - Each iOS build asks App Store Connect for the export-compliance answer (the app uses TLS and SRTP).

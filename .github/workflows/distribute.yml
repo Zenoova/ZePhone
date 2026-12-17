@@ -39,6 +39,8 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.zenoova.zephone
           releaseFiles: dist/*.aab
-          # The service account may only release to testing tracks. A new app must be sent as a draft once.
-          track: ${{ vars.PLAY_TRACK || 'internal' }}
-          status: ${{ vars.PLAY_STATUS || 'draft' }}
+          # Released to everyone as soon as the bundle is processed. The very first release of an app, and the right of the
+          # service account to release to production, are set once in the Play Console. To test a build without releasing it
+          # to the public, set the variables PLAY_TRACK (internal) and PLAY_STATUS (draft).
+          track: ${{ vars.PLAY_TRACK || 'production' }}
+          status: ${{ vars.PLAY_STATUS || 'completed' }}
