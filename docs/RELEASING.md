@@ -49,6 +49,7 @@ A channel runs only when its switch is on: a repository **variable** `ENABLE_<CH
 | Google Play (production, released at once) | `ENABLE_PLAY` | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | on |
 | TestFlight | always (iOS job) | `APPLE_*` secrets | on |
 | Microsoft Store (MSIX) | – (by hand for now) | Partner Center account, product `ZePhone` (Store ID `9P1QL4Q2NTDG`) | package built on every release; submitted by hand, see [Microsoft Store](#microsoft-store) |
+| Apple review (iPhone, iPad, Mac) | `ENABLE_APP_STORE_REVIEW` | the `APPLE_API_*` secrets; builds from the two jobs above | off until the first version has been sent by hand, see [Apple review](#apple-review) |
 | Mac App Store | `ENABLE_MAS` | `APPLE_MAS_APPLICATION_CERTIFICATE`, `APPLE_MAS_INSTALLER_CERTIFICATE`, `APPLE_MAS_PROVISIONING_PROFILE` (see [MAC-APP-STORE.md](MAC-APP-STORE.md)) | off, needs the portal steps |
 
 ## Secrets and variables
@@ -79,7 +80,19 @@ See [INSTALL.md](INSTALL.md).
 
 - Windows installers are **not signed**: SmartScreen warns on first launch.
 - The Play upload goes to **production** as soon as it is processed. The first release of the app is made once by hand in the Play Console, and the service account needs the right to release to production. To only test a build, set the variables `PLAY_TRACK=internal` and `PLAY_STATUS=draft`.
-- Each iOS build asks App Store Connect for the export-compliance answer (the app uses TLS and SRTP).
+- Each iOS build asks App Store Connect for the export-compliance answer (the app uses TLS and SRTP). It is a legal declaration, so it is the owner's: the Apple review job stops with a message when a build has no answer.
+
+## Apple review
+
+`scripts/app-store-submit.mjs`, run by the `apple` job of `release.yml`, sends the builds to Apple's review. It starts once the GitHub release is published and the iPhone / iPad build (or the Mac one) went through, and it does for each platform:
+
+1. wait for Apple to process the build (version and build number of the run);
+2. stop with an error if the build has no export-compliance answer;
+3. find the version page of the platform: a page with the same number is used, an editable page with another number (the `1.0` draft) is renamed, and when there is none a new one is made, released as soon as it is approved;
+4. write "What's New" in every language from the release notes (the first version of an app has none: this is skipped);
+5. attach the build and submit the page. A page already in review or approved is left alone.
+
+It is off until the variable `ENABLE_APP_STORE_REVIEW` is `true`. Turn it on after the first version has been sent by hand: that first send is where the export compliance is answered, the age rating and the review details are checked, and the new pages copy them. Never run against Apple's live API from here: the logic is covered by tests with a fake API, not by a real submission, so read the first run's log.
 
 ## Microsoft Store
 

@@ -528,3 +528,42 @@ jobs:
     with:
       tag: ${{ needs.meta.outputs.tag }}
     secrets: inherit
+
+  # ------------------------------------------------------------------------------------------------ Apple review
+  # Sends the iPhone / iPad and the Mac builds to Apple's review once the release is published: it waits for Apple to
+  # process them, makes (or renames) the version page, writes "What's New" from the release notes, attaches the build
+  # and submits (scripts/app-store-submit.mjs). Off until the variable ENABLE_APP_STORE_REVIEW is "true": turn it on
+  # after the first version has been sent by hand, which is also when the export compliance is answered.
+  apple:
+    name: Apple review
+    needs: [meta, publish, ios, mas]
+    if: >-
+      always() && needs.meta.outputs.publish == 'true' && vars.ENABLE_APP_STORE_REVIEW == 'true' &&
+      needs.publish.result == 'success' && (needs.ios.result == 'success' || needs.mas.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+      APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.meta.outputs.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+      - name: iPhone and iPad
+        if: needs.ios.result == 'success'
+        run: node scripts/app-store-submit.mjs --platform IOS --version "$VERSION" --build "$BUILD" --notes-file "$RUNNER_TEMP/notes.md"
+      # A failure of one platform must not stop the other.
+      - name: Mac
+        if: always() && needs.mas.result == 'success'
+        run: node scripts/app-store-submit.mjs --platform MAC_OS --version "$VERSION" --build "$BUILD" --notes-file "$RUNNER_TEMP/notes.md"
