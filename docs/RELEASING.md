@@ -80,7 +80,7 @@ See [INSTALL.md](INSTALL.md).
 
 - Windows installers are **not signed**: SmartScreen warns on first launch.
 - The Play upload goes to **production** as soon as it is processed. The first release of the app is made once by hand in the Play Console, and the service account needs the right to release to production. To only test a build, set the variables `PLAY_TRACK=internal` and `PLAY_STATUS=draft`.
-- Export compliance: the Info.plist of the iPhone / iPad and Mac builds says `ITSAppUsesNonExemptEncryption` = **true**, because the calls are encrypted (TLS, SRTP) by a library shipped in the app, not only by the system, which Apple's documentation does not count as exempt. It is a declaration of the owner, made here once so that App Store Connect does not ask on every build; change it in `src-tauri/Info.plist` and `src-tauri/gen/apple/project.yml` (and the generated `zephone_iOS/Info.plist`) if it turns out to be wrong. With `true`, Apple may still want the export documents or a compliance code (`ITSEncryptionExportComplianceCode`) for the build before it can be reviewed, which is done by hand in App Store Connect; the Apple review job stops with a message when a build has no answer at all.
+- Each iOS build asks App Store Connect for the export-compliance answer (the app uses TLS and SRTP). It is a legal declaration, so it is the owner's: the Apple review job stops with a message when a build has no answer.
 
 ## Apple review
 
