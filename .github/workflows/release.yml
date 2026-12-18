@@ -256,7 +256,7 @@ jobs:
       ZEPHONE_SENTRY_DSN: ${{ vars.ZEPHONE_SENTRY_DSN }}
       ZEPHONE_GA_MEASUREMENT_ID: ${{ vars.ZEPHONE_GA_MEASUREMENT_ID }}
       ZEPHONE_GA_API_SECRET: ${{ secrets.ZEPHONE_GA_API_SECRET }}
-      NDK_VERSION: 27.2.12479018
+      NDK_VERSION: 28.2.13676358
     steps:
       - uses: actions/checkout@v7
         with:
@@ -288,7 +288,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .baresip-build
-          key: baresip-android-${{ hashFiles('scripts/build-baresip-android.ps1', 'scripts/sidecar.mjs', 'scripts/baresip-modules/**') }}
+          key: baresip-android-ndk${{ env.NDK_VERSION }}-${{ hashFiles('scripts/build-baresip-android.ps1', 'scripts/sidecar.mjs', 'scripts/baresip-modules/**') }}
       - run: npm ci
       - run: node scripts/set-version.mjs "${{ needs.meta.outputs.version }}"
       - name: Upload key
@@ -303,6 +303,15 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
         run: npx tauri android build --aab --apk --target aarch64 --target x86_64
+      # Google Play refuses a bundle whose native libraries are not aligned on 16 KB pages (the NDK does it by default
+      # from version 28): look at the real files, so that a regression stops here and not at the store.
+      - name: Check that the native libraries are aligned on 16 KB pages
+        run: |
+          aab="$(find src-tauri/gen/android/app/build/outputs -name '*.aab' | head -n1)"
+          [[ -f "$aab" ]] || { echo "::error::no AAB was produced"; exit 1; }
+          rm -rf "$RUNNER_TEMP/aab" && mkdir -p "$RUNNER_TEMP/aab"
+          unzip -q "$aab" 'base/lib/*' -d "$RUNNER_TEMP/aab"
+          find "$RUNNER_TEMP/aab" -name '*.so' -print0 | xargs -0 node scripts/elf-page-size.mjs
       - name: Name and attach the files
         env:
           GH_TOKEN: ${{ github.token }}

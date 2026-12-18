@@ -312,7 +312,7 @@ driven through `ctrl_tcp` ([`android.rs`](src-tauri/src/sip/engine/baresip/andro
 statically (the modules are inside the executable); audio goes through the **AAudio** module.
 
 Requirements: the desktop ones, the Android SDK + NDK (`sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-"ndk;27.2.12479018"`, with `ANDROID_HOME` set), JDK 17+, CMake, Git, and the Rust Android targets:
+"ndk;28.2.13676358"`, with `ANDROID_HOME` set), JDK 17+, CMake, Git, and the Rust Android targets:
 
 ```bash
 rustup target add aarch64-linux-android x86_64-linux-android

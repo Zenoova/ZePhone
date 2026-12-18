@@ -56,7 +56,7 @@ if (-not $ndk -and $sdkRoot -and (Test-Path (Join-Path $sdkRoot 'ndk'))) {
     $ndk = (Get-ChildItem (Join-Path $sdkRoot 'ndk') -Directory | Sort-Object Name | Select-Object -Last 1).FullName
 }
 if (-not $ndk -or -not (Test-Path $ndk)) {
-    throw 'Android NDK not found: install it (sdkmanager "ndk;27.2.12479018") and set ANDROID_HOME or ANDROID_NDK_HOME'
+    throw 'Android NDK not found: install it (sdkmanager "ndk;28.2.13676358") and set ANDROID_HOME or ANDROID_NDK_HOME'
 }
 $ndkToolchain = Join-Path $ndk 'build\cmake\android.toolchain.cmake'
 $prebuilt = Get-ChildItem (Join-Path $ndk 'toolchains\llvm\prebuilt') -Directory | Select-Object -First 1
