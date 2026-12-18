@@ -1,3 +1,5 @@
 xcuserdata/
 build/
 Externals/
+# Never ship the engine modules (.so): the iOS engine is linked in, and the store refuses standalone libraries (error 90171).
+assets/engine/modules/
