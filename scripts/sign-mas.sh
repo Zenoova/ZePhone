@@ -84,6 +84,9 @@ if [[ -n "$PKG" ]]; then
   : "${MAS_INSTALLER_IDENTITY:?MAS_INSTALLER_IDENTITY is not set}"
   kc=()
   [[ -n "${MAS_KEYCHAIN:-}" ]] && kc=(--keychain "$MAS_KEYCHAIN")
+  # The package installs as root, and the store refuses files that only root can read (error 90255): some resources of the engine are
+  # written with a restrictive mode. Permissions are not part of the code signature, so this does not undo the signing above.
+  chmod -R u+rwX,go+rX "$APP"
   productbuild --component "$APP" /Applications --sign "$MAS_INSTALLER_IDENTITY" ${kc[@]+"${kc[@]}"} "$PKG"
   pkgutil --check-signature "$PKG" || true
   echo "package: $PKG"
