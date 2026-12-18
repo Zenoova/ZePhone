@@ -26,7 +26,7 @@ concurrency:
 jobs:
   # ------------------------------------------------------------------------------------------------ Google Play
   play:
-    name: Google Play (internal testing)
+    name: Google Play
     if: vars.ENABLE_PLAY == 'true'
     runs-on: ubuntu-latest
     steps:
