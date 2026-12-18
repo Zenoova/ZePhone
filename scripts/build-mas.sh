@@ -30,7 +30,8 @@ const [src, out, build] = process.argv.slice(2);
 const c = JSON.parse(fs.readFileSync(src, "utf8"));
 c.app.macOSPrivateApi = false;
 for (const w of c.app.windows) w.transparent = false;
-c.bundle.macOS = { ...c.bundle.macOS, signingIdentity: "-", entitlements: "Entitlements.mas.plist", bundleVersion: build };
+// Apple silicon only: App Store Connect refuses an arm64-only bundle whose deployment target is below macOS 12 (error 90869).
+c.bundle.macOS = { ...c.bundle.macOS, minimumSystemVersion: "12.0", signingIdentity: "-", entitlements: "Entitlements.mas.plist", bundleVersion: build };
 fs.writeFileSync(out, JSON.stringify(c));
 JS
 

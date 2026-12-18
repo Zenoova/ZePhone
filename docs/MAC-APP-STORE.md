@@ -17,7 +17,7 @@ The automation is written and switched off (`ENABLE_MAS`). What is left is the p
 | Profile | none | Mac App Store provisioning profile, embedded as `Contents/embedded.provisionprofile` |
 | Output | `.dmg`, notarized | `.pkg`, checked and uploaded with `xcrun altool` (no notarization: Apple reviews it) |
 | Translucent window | yes | **no**, the windows are opaque (the private macOS API behind it is refused by the store) |
-| Architectures | Apple silicon and Intel | **Apple silicon only** (the engine is built for one architecture) |
+| Architectures | Apple silicon and Intel | **Apple silicon only** (the engine is built for one architecture), so **macOS 12 or later**: App Store Connect refuses an arm64-only bundle with a lower deployment target |
 | Built by | `desktop` job of `release.yml` | `mas` job of `release.yml`, `scripts/build-mas.sh`, `scripts/sign-mas.sh` |
 
 ### The entitlements
