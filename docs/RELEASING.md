@@ -33,6 +33,7 @@ empty to follow the commits.
 |---|---|---|
 | `.dmg` (Apple silicon, Intel), signed with Developer ID and notarized | macOS | GitHub Release |
 | `.msi`, `.exe` (not signed) | Windows | GitHub Release |
+| `.msix` (not signed: the Store signs it), built from the `.msi` by `scripts/build-msix.ps1` | Windows | GitHub Release, then the Microsoft Store (first submission by hand) |
 | `.deb`, `.rpm`, `.AppImage` (x64 and arm64) | Linux | GitHub Release |
 | `.apk` (signed) and `.aab` | Linux | GitHub Release (APK), Google Play (AAB) |
 | iOS app | macOS | TestFlight |
@@ -47,7 +48,7 @@ A channel runs only when its switch is on: a repository **variable** `ENABLE_<CH
 | GitHub Release | always | – | ready |
 | Google Play (production, released at once) | `ENABLE_PLAY` | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | on |
 | TestFlight | always (iOS job) | `APPLE_*` secrets | on |
-| Microsoft Store | – | the account is being verified | not written yet |
+| Microsoft Store (MSIX) | – (by hand for now) | Partner Center account, product `ZePhone` (Store ID `9P1QL4Q2NTDG`) | package built on every release; submitted by hand, see [Microsoft Store](#microsoft-store) |
 | Mac App Store | `ENABLE_MAS` | `APPLE_MAS_APPLICATION_CERTIFICATE`, `APPLE_MAS_INSTALLER_CERTIFICATE`, `APPLE_MAS_PROVISIONING_PROFILE` (see [MAC-APP-STORE.md](MAC-APP-STORE.md)) | off, needs the portal steps |
 
 ## Secrets and variables
@@ -79,3 +80,21 @@ See [INSTALL.md](INSTALL.md).
 - Windows installers are **not signed**: SmartScreen warns on first launch.
 - The Play upload goes to **production** as soon as it is processed. The first release of the app is made once by hand in the Play Console, and the service account needs the right to release to production. To only test a build, set the variables `PLAY_TRACK=internal` and `PLAY_STATUS=draft`.
 - Each iOS build asks App Store Connect for the export-compliance answer (the app uses TLS and SRTP).
+
+## Microsoft Store
+
+The product `ZePhone` (type _MSIX or PWA app_, Store ID `9P1QL4Q2NTDG`) is reserved in the Partner Center: the reservation is lost
+if nothing is submitted within three months of 2026-12-18. The identity that the manifest carries (`scripts/msix/AppxManifest.xml.in`)
+is the one of its _Product identity_ page: `Zenoova.ZePhone`, publisher `CN=51FEC9FC-E50F-44EE-A05F-2E51B3C445CF`, display name `Zenoova`.
+
+- The **Windows job** of `release.yml` opens the `.msi` it has just built (`msiexec /a`), puts its files and the manifest in a package
+  with `makeappx`, and attaches `ZePhone_<version>_x64.msix` to the release. The package is **not signed**: the Store signs it. A manual run
+  builds it too. The step has `continue-on-error`, so a failure does not stop the release.
+- The package version is `(major+1).minor.patch.0` (`scripts/msix-version.mjs`): the Store wants the last part to be 0 and the first not
+  to be 0, and ZePhone is still 0.y.z.
+- The first submission is made by hand (the API cannot create it): Partner Center, product ZePhone, _Start submission_, upload the `.msix`
+  of the release, fill the listing (`docs/STORE-LISTING.md`, pictures in `store-assets` slot `7-microsoft-store`), submit. Certification takes
+  up to three business days. Updates can then be sent by the `msstore` command-line tool from a workflow.
+- **Not verified:** that the package builds on the runner and is accepted by the Store; that the engine (Baresip as a child process), the
+  microphone, the network and the keychain work inside an MSIX on a real Windows PC; the start-at-login toggle (writes to the registry are
+  redirected inside a package). Try the package on Windows before submitting it.
