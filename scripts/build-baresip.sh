@@ -23,6 +23,13 @@ done
 [[ -d "$BREW/opt/spandsp" ]] || echo "note: spandsp not installed, G.722 will be skipped (brew install spandsp)"
 
 mkdir -p "$WORK"
+# Baresip must be the version of the libre that is installed (Homebrew moves it from one day to the next, and two runners can have two
+# versions). A source folder that was kept from another version (the CI cache) is thrown away with what was built from it: building it
+# against the wrong libre fails ("re.h not found").
+if [[ -d "$SRC" && "$(git -C "$SRC" describe --tags --exact-match 2>/dev/null || true)" != "$TAG" ]]; then
+  echo "The kept Baresip source is not $TAG: starting again."
+  rm -rf "$SRC" "$WORK/build" "$PREFIX"
+fi
 if [[ ! -d "$SRC" ]]; then
   git clone --depth 1 --branch "$TAG" https://github.com/baresip/baresip.git "$SRC"
 fi
