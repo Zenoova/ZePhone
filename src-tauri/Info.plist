@@ -4,6 +4,8 @@
 <dict>
   <key>CFBundleIconName</key>
   <string>ZePhone</string>
+  <key>ITSAppUsesNonExemptEncryption</key>
+  <true/>
   <key>NSMicrophoneUsageDescription</key>
   <string>ZePhone needs the microphone so that the other party can hear you during a call.</string>
   <key>NSContactsUsageDescription</key>

@@ -64,6 +64,8 @@ targets:
         NSMicrophoneUsageDescription: ZePhone needs the microphone so that the other party can hear you during a call.
         NSContactsUsageDescription: ZePhone reads your contacts so you can find them in the directory, call them in one tap and see their name when they call you. They stay on this device and are never modified.
         NSLocalNetworkUsageDescription: ZePhone connects to your SIP/PBX server, including on your local network.
+        # The calls are encrypted (TLS, SRTP) by a library of the application, not only by the system: not exempt.
+        ITSAppUsesNonExemptEncryption: true
         # A call goes on when the application is not in front of the screen.
         UIBackgroundModes:
           - audio
