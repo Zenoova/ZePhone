@@ -31,7 +31,7 @@ empty to follow the commits.
 
 | File | Built on | Where it goes |
 |---|---|---|
-| `.dmg` (Apple silicon, Intel), signed with Developer ID and notarized | macOS | GitHub Release |
+| `.dmg` (Apple silicon only), signed with Developer ID and notarized | macOS | GitHub Release |
 | `.msi`, `.exe` (not signed) | Windows | GitHub Release |
 | `.msix` (not signed: the Store signs it), built from the `.msi` by `scripts/build-msix.ps1` | Windows | GitHub Release, then the Microsoft Store (first submission by hand) |
 | `.deb`, `.rpm`, `.AppImage` (x64 and arm64) | Linux | GitHub Release |
