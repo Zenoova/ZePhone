@@ -223,6 +223,23 @@ jobs:
           releaseId: ${{ needs.meta.outputs.release_id }}
           args: --target ${{ matrix.target }} ${{ runner.os == 'macOS' && format('--config {0}/mac-sign.json', runner.temp) || '' }}
 
+      # Windows: the package for the Microsoft Store, from the .msi that has just been built. It is not signed (the Store signs it) and it
+      # goes on the release next to the installers, where it is picked up for the first submission by hand. A manual run builds it too, to
+      # check that the package is valid. It has never run on a real runner yet, and the Store is not the only way to get ZePhone on Windows:
+      # a failure here is reported but does not stop the release (continue-on-error).
+      - name: Package for the Microsoft Store (MSIX)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          $msi = Get-ChildItem "src-tauri/target/${{ matrix.target }}/release/bundle/msi/*.msi" | Select-Object -First 1
+          if (-not $msi) { throw "no .msi was built" }
+          ./scripts/build-msix.ps1 -Msi $msi.FullName -Version "${{ needs.meta.outputs.version }}" -Out "$env:RUNNER_TEMP/msix"
+          gh release upload "$env:TAG" "$env:RUNNER_TEMP/msix/ZePhone_${{ needs.meta.outputs.version }}_x64.msix" --clobber
+
   # ------------------------------------------------------------------------------------------------ Android
   android:
     name: Android
