@@ -99,10 +99,17 @@ jobs:
           VERSION: ${{ steps.v.outputs.version }}
           SHA: ${{ steps.commit.outputs.sha }}
         run: |
-          id="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name==\"$TAG\") | .id" | head -n1)"
+          found="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name==\"$TAG\") | [.id, .draft] | @tsv" | head -n1)"
+          id="$(cut -f1 <<< "$found")"
+          draft="$(cut -f2 <<< "$found")"
           if [[ -z "$id" ]]; then
             id="$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$SHA" \
               -f name="ZePhone $VERSION" -F body=@"$RUNNER_TEMP/notes.md" -F draft=true --jq .id)"
+          elif [[ "$draft" == "true" ]]; then
+            # A draft left by an earlier run of the same version (a build that failed, then a fix): its tag does not exist yet, so it
+            # is moved to this commit, and the notes follow the commits. A published release is never touched.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -f target_commitish="$SHA" \
+              -f name="ZePhone $VERSION" -F body=@"$RUNNER_TEMP/notes.md" > /dev/null
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
