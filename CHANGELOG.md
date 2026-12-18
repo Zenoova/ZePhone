@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.1 (2026-12-18)
+
+### Fixes
+
+- **apple:** stop declaring the export compliance in the Info.plist (`dd9e4c1`)
+
+**Full changelog**: https://github.com/Zenoova/ZePhone/compare/v0.2.0...v0.2.1
+
 ## v0.2.0 (2026-12-18)
 
 ### Features
